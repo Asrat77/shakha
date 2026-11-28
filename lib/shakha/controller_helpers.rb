@@ -28,10 +28,28 @@ module Shakha
     def authenticate!
       return if signed_in?
 
-      if request.format.json?
-        render json: { error: "Authentication required" }, status: :unauthorized
+      if shakha_browser_navigation?
+        redirect_to shakha_sign_in_path(return_to: request.fullpath)
       else
-        redirect_to "/auth/shakha?return_to=#{CGI.escape(request.fullpath)}"
+        render json: { error: "Authentication required" }, status: :unauthorized
+      end
+    end
+
+    # Only a real page load in a browser should be redirected to sign in.
+    # fetch() sends Accept: */* and curl sends nothing; both get a 401.
+    def shakha_browser_navigation?
+      return false if Rails.application.config.api_only
+      return false if defined?(ActionController::API) && is_a?(ActionController::API)
+      return false if request.xhr? || request.format.json?
+
+      request.headers["Accept"].to_s.include?("text/html")
+    end
+
+    def shakha_sign_in_path(params)
+      if respond_to?(:shakha) && shakha.respond_to?(:root_path)
+        shakha.root_path(params)
+      else
+        "/auth/shakha?#{params.to_query}"
       end
     end
 

@@ -72,9 +72,20 @@ class ProtectedController < ActionController::Base
   end
 end
 
+class ProtectedApiController < ActionController::API
+  include Shakha::ControllerHelpers
+
+  before_action :authenticate!
+
+  def show
+    render json: { id: current_user.id }
+  end
+end
+
 Rails.application.routes.draw do
   mount Shakha::Engine => "/auth/shakha"
   get "/protected", to: "protected#show"
+  get "/protected_api", to: "protected_api#show"
 end
 
 require "minitest/autorun"

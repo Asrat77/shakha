@@ -129,7 +129,7 @@ end
 current_user      # Shakha::User or nil
 current_session   # Shakha::Session or nil
 signed_in?        # boolean
-authenticate!     # 401 JSON for API requests, redirect to sign-in for HTML
+authenticate!     # redirect browser page loads to sign-in; 401 JSON for fetch/XHR/API calls
 ```
 
 Sign out:

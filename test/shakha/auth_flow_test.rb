@@ -197,6 +197,34 @@ module Shakha
       assert_includes response.redirect_url, "/auth/shakha"
     end
 
+    test "authenticate! redirects a browser navigation to the mount point with return_to" do
+      get "/protected?tab=1", headers: { "Accept" => "text/html,application/xhtml+xml,*/*;q=0.8" }
+      assert_response :redirect
+      assert_equal "http://www.example.com/auth/shakha/?return_to=%2Fprotected%3Ftab%3D1", response.redirect_url
+    end
+
+    test "authenticate! returns 401 to fetch's default Accept" do
+      get "/protected", headers: { "Accept" => "*/*" }
+      assert_response :unauthorized
+      assert_equal "Authentication required", JSON.parse(response.body)["error"]
+    end
+
+    test "authenticate! returns 401 when no Accept header is sent" do
+      get "/protected", headers: { "Accept" => "" }
+      assert_response :unauthorized
+    end
+
+    test "authenticate! returns 401 to XHR even when it accepts HTML" do
+      get "/protected", headers: { "Accept" => "text/html", "X-Requested-With" => "XMLHttpRequest" }
+      assert_response :unauthorized
+    end
+
+    test "authenticate! in an ActionController::API controller always returns 401" do
+      get "/protected_api", headers: { "Accept" => "text/html,application/xhtml+xml,*/*;q=0.8" }
+      assert_response :unauthorized
+      assert_equal "Authentication required", JSON.parse(response.body)["error"]
+    end
+
     test "authenticate! passes with a valid bearer token" do
       session_record = create_session_record
       get "/protected", headers: { "Authorization" => "Bearer #{session_record.token}" }
