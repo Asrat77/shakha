@@ -213,6 +213,7 @@ example, and a testing pattern.
 From 1.0, Shakha follows semantic versioning.
 [docs/public-api.md](docs/public-api.md) lists what that covers and the
 deprecation policy.
+[docs/upgrading.md](docs/upgrading.md) walks through each upgrade from 0.5.
 
 ## Development
 
