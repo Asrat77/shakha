@@ -22,6 +22,8 @@ open item found on master at the start of the phase:
   guards with `respond_to?(:cookies)`, but `cookies` is a private method in
   Action Controller, so the guard is always false. Only Bearer tokens work, which
   breaks the monolith flow (found while writing Task 5.7's tests).
+- Milestones 2 and 3 left two items undone: Brakeman in CI, and YARD docs on
+  the public classes. Brakeman then found an open redirect in sign-out.
 - Milestone 4 left three items undone: optional sliding session expiration, the
   `rails-monolith` example app, and the "testing your app with Shakha" guide.
 
@@ -131,7 +133,30 @@ removed only in the next major. Internal modules get `# @api private`.
 `docs/upgrading.md`: 0.5 → 0.7 (exchange code, middleware, clients table),
 0.7 → 0.8, 0.8 → 0.9, 0.9 → 1.0 (`authenticate!` status change, deprecations).
 
-## Task 5.12 — Ship v1.0.0
+## Task 5.12 — Sanitize sign-out's `return_to`
+
+Found by Brakeman (Task 5.13). `DELETE /sign_out` redirected to
+`params[:return_to]` unchecked: an open redirect on apps with pre-7.0 defaults,
+and a 500 (`OpenRedirectError`) on newer ones, including for origins in
+`allowed_redirect_origins`. Run it through the same `sanitize_return_to` the
+OAuth flow uses.
+
+## Task 5.13 — Brakeman in CI
+
+ROADMAP Milestone 2 asked for Brakeman next to bundler-audit; only
+bundler-audit landed. Add `brakeman` as a development gem and a CI job running
+`brakeman --force`. Its Ruby-version check reads `.ruby-version` (the
+maintainer's local Ruby, not something the gem ships), so that one warning is
+recorded in `.brakeman.ignore` with a note.
+
+## Task 5.14 — API docs on the public classes
+
+ROADMAP Milestone 3 asked for YARD docs on `ControllerHelpers`, `Config`, and
+`Providers::Base`; they were never written. Add YARD comments (`@return`,
+`@param`, `@raise`) to those three and to `Shakha::TestHelpers`, matching
+`docs/public-api.md`. No `yard` gem dependency: rubydoc.info renders them.
+
+## Task 5.15 — Ship v1.0.0
 
 Version bump, CHANGELOG entry, README links to the new docs, ROADMAP checkboxes,
 SECURITY.md supported versions, suite and RuboCop green, `gem build` clean.

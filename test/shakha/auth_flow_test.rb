@@ -211,6 +211,22 @@ module Shakha
       assert_response :unauthorized
     end
 
+    test "sign out redirects to a local return_to" do
+      without_forgery_protection { delete "/auth/shakha/sign_out", params: { return_to: "/goodbye" } }
+      assert_redirected_to "/goodbye"
+    end
+
+    test "sign out does not redirect to an untrusted host" do
+      without_forgery_protection { delete "/auth/shakha/sign_out", params: { return_to: "https://evil.example/phish" } }
+      assert_redirected_to "/"
+    end
+
+    test "sign out may redirect to an allowed origin" do
+      Shakha.config.allowed_redirect_origins = [ "http://localhost:5173" ]
+      without_forgery_protection { delete "/auth/shakha/sign_out", params: { return_to: "http://localhost:5173/bye" } }
+      assert_redirected_to "http://localhost:5173/bye"
+    end
+
     test "authenticate! in a host controller: 401 JSON, 302 HTML" do
       get "/protected", headers: { "Accept" => "application/json" }
       assert_response :unauthorized
@@ -318,6 +334,14 @@ module Shakha
       callback = ->(*, payload) { events << payload }
       ActiveSupport::Notifications.subscribed(callback, name) { yield }
       events
+    end
+
+    def without_forgery_protection
+      original = ActionController::Base.allow_forgery_protection
+      ActionController::Base.allow_forgery_protection = false
+      yield
+    ensure
+      ActionController::Base.allow_forgery_protection = original
     end
 
     def start_google_authorize(return_to: nil)

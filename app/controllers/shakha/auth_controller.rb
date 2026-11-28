@@ -63,7 +63,7 @@ module Shakha
       if request.format.json?
         render json: { status: "signed_out" }
       else
-        redirect_to params[:return_to].presence || "/"
+        redirect_to sanitize_return_to(params[:return_to]), allow_other_host: true
       end
     end
 
