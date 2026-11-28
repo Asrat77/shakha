@@ -3,6 +3,16 @@
 require "active_support/concern"
 
 module Shakha
+  # Session lookup and an authentication filter for host-app controllers.
+  #
+  #   class ApplicationController < ActionController::Base
+  #     include Shakha::ControllerHelpers
+  #     before_action :authenticate!
+  #   end
+  #
+  # The session comes from the encrypted shakha_session_token cookie or an
+  # Authorization: Bearer header. current_session, current_user, and
+  # signed_in? are also view helpers.
   module ControllerHelpers
     extend ActiveSupport::Concern
 
@@ -12,19 +22,29 @@ module Shakha
 
     private
 
+    # @return [Shakha::Session, nil] the active session for this request,
+    #   memoized.
     def current_session
       return @current_session if defined?(@current_session)
       @current_session = find_session_from_cookie || find_session_from_bearer
     end
 
+    # @return [Shakha::User, nil]
     def current_user
       current_session&.user
     end
 
+    # @return [Boolean]
     def signed_in?
       current_session.present?
     end
 
+    # Before-action filter. Does nothing when signed in. Otherwise redirects
+    # a browser page load to the sign-in page (coming back to this URL
+    # afterwards) and answers everything else, including fetch() and XHR,
+    # with 401 {"error":"Authentication required"}.
+    #
+    # @return [void]
     def authenticate!
       return if signed_in?
 

@@ -13,7 +13,11 @@ module Shakha
     STUB_CODE = "shakha-test-code"
 
     # Creates a session (and a user, unless one is given) without going
-    # through OAuth. Returns the Shakha::Session.
+    # through OAuth.
+    #
+    # @param user [Shakha::User, nil]
+    # @param user_attributes [Hash] attributes for the new user.
+    # @return [Shakha::Session]
     def shakha_sign_in(user = nil, **user_attributes)
       user ||= Shakha::User.create!(
         provider: "google",
@@ -26,6 +30,9 @@ module Shakha
     end
 
     # Bearer headers for a session, or for a new session of a user.
+    #
+    # @param session_or_user [Shakha::Session, Shakha::User]
+    # @return [Hash{String => String}]
     def shakha_auth_headers(session_or_user)
       session_record = session_or_user.is_a?(Shakha::Session) ? session_or_user : shakha_sign_in(session_or_user)
       { "Authorization" => "Bearer #{session_record.token}" }
@@ -35,6 +42,10 @@ module Shakha
     # its authorize URL points straight back at Shakha's callback, and the
     # callback signs in a user with the given identity. Restored after the
     # block, or by shakha_restore_providers (called after each Minitest test).
+    #
+    # @param provider_name [Symbol]
+    # @yield optionally, the code to run with the stub in place.
+    # @return [void]
     def shakha_stub_provider(provider_name, uid: "test-uid", email: "user@example.com", name: "Test User", picture: nil)
       provider_name = provider_name.to_sym
       original = Shakha::Providers.resolve(provider_name).class
@@ -59,6 +70,9 @@ module Shakha
       end
     end
 
+    # Puts back every provider stubbed by {#shakha_stub_provider}.
+    #
+    # @return [void]
     def shakha_restore_providers
       shakha_stubbed_providers.each { |name, klass| Shakha::Providers.register(name, klass) }
       shakha_stubbed_providers.clear
@@ -66,6 +80,9 @@ module Shakha
 
     # Integration tests: runs authorize -> callback against a stubbed provider
     # so the session cookie is set, as a real browser sign-in would leave it.
+    #
+    # @param identity [Hash] passed to {#shakha_stub_provider}.
+    # @return [Shakha::Session] the session the callback created.
     def shakha_complete_sign_in(provider_name = :google, mount_path: "/auth/shakha", return_to: nil, **identity)
       shakha_stub_provider(provider_name, **identity)
       query = return_to ? "?#{{ return_to: return_to }.to_query}" : ""
@@ -75,6 +92,7 @@ module Shakha
       Shakha::Session.order(:id).last
     end
 
+    # @api private
     def after_teardown
       shakha_restore_providers
       super
