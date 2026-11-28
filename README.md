@@ -208,6 +208,12 @@ A provider implements five methods (`provider_name`, `scopes`, `authorize_url`,
 [docs/providers.md](docs/providers.md) for the full contract, a worked GitLab
 example, and a testing pattern.
 
+## Stability
+
+From 1.0, Shakha follows semantic versioning.
+[docs/public-api.md](docs/public-api.md) lists what that covers and the
+deprecation policy.
+
 ## Development
 
 ```bash

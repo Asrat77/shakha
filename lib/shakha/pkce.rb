@@ -4,6 +4,7 @@ require "json"
 require "active_support/concern"
 
 module Shakha
+  # @api private
   module PKCEMixin
     extend ActiveSupport::Concern
 

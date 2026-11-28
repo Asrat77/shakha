@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 module Shakha
+  # @api private
   module RateLimiter
     extend ActiveSupport::Concern
 

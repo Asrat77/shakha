@@ -6,6 +6,7 @@ require "shakha/providers/github"
 
 module Shakha
   module Providers
+    # @api private
     PROVIDER_MAP = {
       google: "Shakha::Providers::Google",
       github: "Shakha::Providers::GitHub"
@@ -31,6 +32,7 @@ module Shakha
         klass.new
       end
 
+      # @api private
       def reset!
         @registry = PROVIDER_MAP.dup
       end

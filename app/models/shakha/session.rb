@@ -17,6 +17,7 @@ module Shakha
       active.where(user: user).order(created_at: :desc, id: :desc)
     end
 
+    # @api private
     # With sliding expiration a session lives session_lifetime past its last
     # use (updated_at); otherwise past its creation.
     def self.expiry_anchor
@@ -31,6 +32,7 @@ module Shakha
       public_send(self.class.expiry_anchor) + Shakha.config.session_lifetime
     end
 
+    # @api private
     # Records a use of the session when sliding expiration is on. Writes at
     # most once per SLIDING_TOUCH_INTERVAL; returns whether it wrote.
     def slide_expiration!
@@ -41,6 +43,7 @@ module Shakha
       true
     end
 
+    # @api private
     # Issues a short-lived, single-use code the frontend swaps for the session
     # token, so the token itself never travels in a redirect URL.
     def generate_exchange_code!
@@ -51,6 +54,7 @@ module Shakha
       exchange_code
     end
 
+    # @api private
     # Redeems a code for its session, atomically clearing it so a code can be
     # used at most once even under concurrent requests.
     def self.exchange(code)

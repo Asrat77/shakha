@@ -35,6 +35,8 @@ module Shakha
       end
     end
 
+    # Everything below is @api private.
+
     # Only a real page load in a browser should be redirected to sign in.
     # fetch() sends Accept: */* and curl sends nothing; both get a 401.
     def shakha_browser_navigation?
