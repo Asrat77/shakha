@@ -15,9 +15,8 @@ Shakha.setup do |config|
   # one-time ?code=..., which the frontend swaps for the token:
   #   POST /auth/shakha/session/exchange  { "code": "..." }
   #     -> { "token": "...", "expires_at": "..." }
-  # Set :token to put the token directly in the redirect URL instead
-  # (simpler, but the token is exposed in history/logs/Referer).
-  # config.redirect_token_delivery = :token
+  # :token (the token directly in the redirect URL) is deprecated and will
+  # be removed in Shakha 2.0; it exposes the token in history/logs/Referer.
 
 <% if providers.include?("google") -%>
   # Google OAuth

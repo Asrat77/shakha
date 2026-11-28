@@ -4,6 +4,10 @@ module Shakha
   class Engine < ::Rails::Engine
     isolate_namespace Shakha
 
+    initializer "shakha.deprecator" do |app|
+      app.deprecators[:shakha] = Shakha.deprecator if app.respond_to?(:deprecators)
+    end
+
     config.after_initialize do
       Shakha::ConfigValidator.validate!(Shakha.config)
     end

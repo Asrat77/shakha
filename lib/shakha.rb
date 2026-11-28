@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "active_support"
+require "active_support/deprecation"
 require "shakha/version"
 require "shakha/config"
 require "shakha/config_validator"
@@ -18,6 +20,12 @@ module Shakha
 
     def config
       @config ||= Config.new
+    end
+
+    # Deprecations warn here for at least one minor release before removal in
+    # the next major. Registered with Rails.application.deprecators[:shakha].
+    def deprecator
+      @deprecator ||= ActiveSupport::Deprecation.new("2.0", "Shakha")
     end
   end
 

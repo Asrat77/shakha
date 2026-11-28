@@ -166,7 +166,7 @@ Set in `config/initializers/shakha.rb` via `Shakha.setup { |config| ... }`.
 | `github_client_id` / `github_client_secret` | — | GitHub OAuth credentials |
 | `providers` | `[:google]` | Enabled providers |
 | `allowed_redirect_origins` | `nil` | Extra origins permitted as `return_to` targets |
-| `redirect_token_delivery` | `:exchange_code` | `:exchange_code` (one-time code) or `:token` (token in the URL) |
+| `redirect_token_delivery` | `:exchange_code` | `:exchange_code` (one-time code). `:token` (token in the URL) is deprecated and removed in 2.0 |
 | `session_lifetime` | `30.days` | How long a session stays valid |
 | `rate_limiting_enabled` | `false` | Rate-limit `authorize` (20/min) and `callback` (10/min) |
 

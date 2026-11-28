@@ -90,7 +90,9 @@ module Shakha
     end
 
     test "token delivery mode puts the token in the redirect URL" do
-      Shakha.config.redirect_token_delivery = :token
+      assert_deprecated(/redirect_token_delivery = :token/, Shakha.deprecator) do
+        Shakha.config.redirect_token_delivery = :token
+      end
       auth = start_google_authorize(return_to: "http://localhost:3000/done")
       stub_google_token(id_token: google_id_token(nonce: auth[:nonce]))
 

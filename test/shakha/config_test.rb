@@ -11,6 +11,25 @@ module Shakha
       assert_equal [ :google ], config.providers
     end
 
+    test "redirect_token_delivery = :token is deprecated" do
+      config = Config.new
+      assert_deprecated(/removed in Shakha 2.0/, Shakha.deprecator) do
+        config.redirect_token_delivery = :token
+      end
+      assert_equal :token, config.redirect_token_delivery
+    end
+
+    test "redirect_token_delivery = :exchange_code does not warn" do
+      assert_not_deprecated(Shakha.deprecator) do
+        Config.new.redirect_token_delivery = :exchange_code
+      end
+    end
+
+    test "the deprecator is registered with the host app" do
+      assert_same Shakha.deprecator, Rails.application.deprecators[:shakha]
+      assert_equal "2.0", Shakha.deprecator.deprecation_horizon
+    end
+
     test "setup yields the singleton config" do
       original = Shakha.config.session_lifetime
       Shakha.setup { |c| c.session_lifetime = 1.day }
