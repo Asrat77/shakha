@@ -18,6 +18,10 @@ open item found on master at the start of the phase:
   with a regex over `version.rb`, which Dependabot's sandboxed gemspec loader
   cannot evaluate (`undefined method '[]' for nil`).
 - Dependabot PR #1 (actions/checkout v4 → v7) is still open.
+- Cookie sessions never authenticate in controllers: `find_session_from_cookie`
+  guards with `respond_to?(:cookies)`, but `cookies` is a private method in
+  Action Controller, so the guard is always false. Only Bearer tokens work, which
+  breaks the monolith flow (found while writing Task 5.7's tests).
 - Milestone 4 left three items undone: optional sliding session expiration, the
   `rails-monolith` example app, and the "testing your app with Shakha" guide.
 
@@ -67,7 +71,12 @@ Supersedes Dependabot PR #1. Every `actions/checkout@v4` in `ci.yml` becomes
   it is removed in 2.0.
 - Generator template and README mark it deprecated.
 
-## Task 5.6 — Optional sliding session expiration
+## Task 5.6 — Read the session cookie in host controllers
+
+Check `respond_to?(:cookies, true)`. Integration test: after the OAuth callback,
+the cookie alone authenticates a host controller, `GET /session`, and sign-out.
+
+## Task 5.7 — Optional sliding session expiration
 
 `config.session_sliding_expiration` (default `false`). When `true`:
 
@@ -83,7 +92,7 @@ Supersedes Dependabot PR #1. Every `actions/checkout@v4` in `ci.yml` becomes
 No migration: `updated_at` already exists. Off by default, so behavior is
 unchanged for existing installs.
 
-## Task 5.7 — Test helpers for host apps, and the testing guide
+## Task 5.8 — Test helpers for host apps, and the testing guide
 
 `require "shakha/test_helpers"` gives `Shakha::TestHelpers`:
 
@@ -98,14 +107,14 @@ unchanged for existing installs.
 `docs/testing.md` covers request tests with Bearer headers, system tests with the
 cookie, and the provider stub.
 
-## Task 5.8 — `examples/rails-monolith`
+## Task 5.9 — `examples/rails-monolith`
 
 A minimal full-stack Rails app (no JS build): an ERB home page with sign-in
 links, a `before_action :authenticate!` dashboard, and a sign-out button. CI
 boots it and checks: an unauthenticated browser `GET /dashboard` is a 302 to
 `/auth/shakha`, and `fetch`-style `GET /dashboard` (`Accept: */*`) is a 401.
 
-## Task 5.9 — Public API and semver contract
+## Task 5.10 — Public API and semver contract
 
 `docs/public-api.md` lists exactly what semver covers in 1.x — configuration
 options, controller helpers, routes and their JSON shapes, the provider
@@ -117,12 +126,12 @@ generated migration). It also states the deprecation policy: a deprecated
 feature warns through `Shakha.deprecator` for at least one minor release and is
 removed only in the next major. Internal modules get `# @api private`.
 
-## Task 5.10 — Upgrade guide
+## Task 5.11 — Upgrade guide
 
 `docs/upgrading.md`: 0.5 → 0.7 (exchange code, middleware, clients table),
 0.7 → 0.8, 0.8 → 0.9, 0.9 → 1.0 (`authenticate!` status change, deprecations).
 
-## Task 5.11 — Ship v1.0.0
+## Task 5.12 — Ship v1.0.0
 
 Version bump, CHANGELOG entry, README links to the new docs, ROADMAP checkboxes,
 SECURITY.md supported versions, suite and RuboCop green, `gem build` clean.

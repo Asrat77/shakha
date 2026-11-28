@@ -54,6 +54,27 @@ module Shakha
       assert_equal "google", body["user"]["provider"]
     end
 
+    test "monolith flow: the callback's session cookie authenticates later requests" do
+      auth = start_google_authorize(return_to: "/dashboard")
+      stub_google_token(id_token: google_id_token(nonce: auth[:nonce]))
+      get "/auth/shakha/google/callback", params: { code: "auth_code", state: auth[:state] }
+      assert_response :redirect
+
+      get "/protected", headers: { "Accept" => "text/html" }
+      assert_response :success
+      assert_equal "user@example.com", JSON.parse(response.body)["email"]
+
+      get "/auth/shakha/session"
+      assert_response :success
+
+      delete "/auth/shakha/sign_out", headers: { "Accept" => "application/json" }
+      assert_response :success
+      assert_equal 0, Shakha::Session.count
+
+      get "/protected", headers: { "Accept" => "application/json" }
+      assert_response :unauthorized
+    end
+
     test "a returning user's profile fields are refreshed, no duplicate created" do
       create_user(provider: "google", uid: "google_123", email: "old@example.com")
 

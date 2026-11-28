@@ -54,7 +54,7 @@ module Shakha
     end
 
     def find_session_from_cookie
-      return unless respond_to?(:cookies)
+      return unless respond_to?(:cookies, true)
       token = cookies.encrypted[:shakha_session_token]
       return unless token
       Shakha::Session.active.find_by(token: token)
