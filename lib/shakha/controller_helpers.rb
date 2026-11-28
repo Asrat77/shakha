@@ -57,7 +57,10 @@ module Shakha
       return unless respond_to?(:cookies, true)
       token = cookies.encrypted[:shakha_session_token]
       return unless token
-      Shakha::Session.active.find_by(token: token)
+
+      session_record = Shakha::Session.active.find_by(token: token)
+      shakha_write_session_cookie(session_record) if session_record&.slide_expiration!
+      session_record
     end
 
     def find_session_from_bearer
@@ -65,7 +68,19 @@ module Shakha
       return unless header&.start_with?("Bearer ")
 
       token = header.delete_prefix("Bearer ")
-      Shakha::Session.active.find_by(token: token)
+      session_record = Shakha::Session.active.find_by(token: token)
+      session_record&.slide_expiration!
+      session_record
+    end
+
+    def shakha_write_session_cookie(session_record)
+      cookies.encrypted[:shakha_session_token] = {
+        value: session_record.token,
+        httponly: true,
+        secure: Rails.env.production?,
+        same_site: :lax,
+        expires: session_record.expires_at
+      }
     end
   end
 end

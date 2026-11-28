@@ -42,7 +42,7 @@ module Shakha
       identity = provider.identity_from_response(token_response, expected_nonce: pkce_result[:nonce])
       user = find_or_create_user(provider.provider_name, identity)
       session_record = create_session(user)
-      set_session_cookie(session_record)
+      shakha_write_session_cookie(session_record)
       ActiveSupport::Notifications.instrument(
         "shakha.sign_in",
         user_id: user.id, provider: provider.provider_name, ip: request.remote_ip
@@ -106,16 +106,6 @@ module Shakha
         ip_address: request.remote_ip,
         user_agent: request.user_agent
       )
-    end
-
-    def set_session_cookie(session_record)
-      cookies.encrypted[:shakha_session_token] = {
-        value: session_record.token,
-        httponly: true,
-        secure: Rails.env.production?,
-        same_site: :lax,
-        expires: Shakha.config.session_lifetime.from_now
-      }
     end
 
     def build_return_url(return_to, session_record)

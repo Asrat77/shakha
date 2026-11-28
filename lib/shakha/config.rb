@@ -10,6 +10,7 @@ module Shakha
                   :github_client_secret,
                   :providers,
                   :session_lifetime,
+                  :session_sliding_expiration,
                   :rate_limiting_enabled,
                   :allowed_redirect_origins
 
@@ -18,6 +19,7 @@ module Shakha
     def initialize
       @app_name = "Shakha"
       @session_lifetime = 30.days
+      @session_sliding_expiration = false
       @rate_limiting_enabled = false
       @providers = [ :google ]
       @redirect_token_delivery = :exchange_code

@@ -168,6 +168,7 @@ Set in `config/initializers/shakha.rb` via `Shakha.setup { |config| ... }`.
 | `allowed_redirect_origins` | `nil` | Extra origins permitted as `return_to` targets |
 | `redirect_token_delivery` | `:exchange_code` | `:exchange_code` (one-time code). `:token` (token in the URL) is deprecated and removed in 2.0 |
 | `session_lifetime` | `30.days` | How long a session stays valid |
+| `session_sliding_expiration` | `false` | When `true`, `session_lifetime` counts from a session's last use instead of its creation |
 | `rate_limiting_enabled` | `false` | Rate-limit `authorize` (20/min) and `callback` (10/min) |
 
 ## Security

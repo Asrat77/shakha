@@ -8,20 +8,37 @@ module Shakha
 
     before_create :generate_token
 
-    scope :active, -> { where("created_at > ?", Shakha.config.session_lifetime.ago) }
+    EXCHANGE_CODE_TTL = 60.seconds
+    SLIDING_TOUCH_INTERVAL = 1.minute
+
+    scope :active, -> { where(arel_table[expiry_anchor].gt(Shakha.config.session_lifetime.ago)) }
 
     def self.for(user)
       active.where(user: user).order(created_at: :desc, id: :desc)
     end
 
-    EXCHANGE_CODE_TTL = 60.seconds
+    # With sliding expiration a session lives session_lifetime past its last
+    # use (updated_at); otherwise past its creation.
+    def self.expiry_anchor
+      Shakha.config.session_sliding_expiration ? :updated_at : :created_at
+    end
 
     def expired?
-      created_at < Shakha.config.session_lifetime.ago
+      expires_at <= Time.current
     end
 
     def expires_at
-      created_at + Shakha.config.session_lifetime
+      public_send(self.class.expiry_anchor) + Shakha.config.session_lifetime
+    end
+
+    # Records a use of the session when sliding expiration is on. Writes at
+    # most once per SLIDING_TOUCH_INTERVAL; returns whether it wrote.
+    def slide_expiration!
+      return false unless Shakha.config.session_sliding_expiration
+      return false if updated_at > SLIDING_TOUCH_INTERVAL.ago
+
+      touch
+      true
     end
 
     # Issues a short-lived, single-use code the frontend swaps for the session
