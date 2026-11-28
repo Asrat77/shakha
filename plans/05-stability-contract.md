@@ -22,6 +22,8 @@ open item found on master at the start of the phase:
   guards with `respond_to?(:cookies)`, but `cookies` is a private method in
   Action Controller, so the guard is always false. Only Bearer tokens work, which
   breaks the monolith flow (found while writing Task 5.7's tests).
+- The CI `audit` job fails on master: new advisories against the locked
+  Rails, rack, nokogiri, and others.
 - Milestones 2 and 3 left two items undone: Brakeman in CI, and YARD docs on
   the public classes. Brakeman then found an open redirect in sign-out.
 - Milestone 4 left three items undone: optional sliding session expiration, the
@@ -135,13 +137,20 @@ removed only in the next major. Internal modules get `# @api private`.
 
 ## Task 5.12 — Sanitize sign-out's `return_to`
 
-Found by Brakeman (Task 5.13). `DELETE /sign_out` redirected to
+Found by Brakeman (Task 5.14). `DELETE /sign_out` redirected to
 `params[:return_to]` unchecked: an open redirect on apps with pre-7.0 defaults,
 and a 500 (`OpenRedirectError`) on newer ones, including for origins in
 `allowed_redirect_origins`. Run it through the same `sanitize_return_to` the
 OAuth flow uses.
 
-## Task 5.13 — Brakeman in CI
+## Task 5.13 — Patch vulnerable dependencies
+
+`bundler-audit` (the CI `audit` job) fails on master against advisories
+published since 0.9.0: Rails 8.1.3.1, rack, nokogiri, loofah, crass,
+rails-html-sanitizer, addressable, sqlite3, puma. Conservative
+`bundle update` of the root and both example lockfiles; no Gemfile changes.
+
+## Task 5.14 — Brakeman in CI
 
 ROADMAP Milestone 2 asked for Brakeman next to bundler-audit; only
 bundler-audit landed. Add `brakeman` as a development gem and a CI job running
@@ -149,14 +158,14 @@ bundler-audit landed. Add `brakeman` as a development gem and a CI job running
 maintainer's local Ruby, not something the gem ships), so that one warning is
 recorded in `.brakeman.ignore` with a note.
 
-## Task 5.14 — API docs on the public classes
+## Task 5.15 — API docs on the public classes
 
 ROADMAP Milestone 3 asked for YARD docs on `ControllerHelpers`, `Config`, and
 `Providers::Base`; they were never written. Add YARD comments (`@return`,
 `@param`, `@raise`) to those three and to `Shakha::TestHelpers`, matching
 `docs/public-api.md`. No `yard` gem dependency: rubydoc.info renders them.
 
-## Task 5.15 — Ship v1.0.0
+## Task 5.16 — Ship v1.0.0
 
 Version bump, CHANGELOG entry, README links to the new docs, ROADMAP checkboxes,
 SECURITY.md supported versions, suite and RuboCop green, `gem build` clean.
