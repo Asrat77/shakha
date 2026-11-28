@@ -12,3 +12,4 @@ gem "sqlite3", ">= 2.1"
 gem "webmock"
 gem "rubocop-rails-omakase", require: false
 gem "bundler-audit", require: false
+gem "brakeman", require: false

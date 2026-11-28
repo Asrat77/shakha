@@ -25,6 +25,7 @@ jobs:
           ruby-version: "3.4"
           bundler-cache: true
       - run: bundle exec bundler-audit check --update
+      - run: bundle exec brakeman --force --no-pager -i .brakeman.ignore
 
   test:
     runs-on: ubuntu-latest
