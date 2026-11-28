@@ -2,8 +2,13 @@
 
 ## Supported versions
 
-Shakha is pre-1.0. Security fixes are released only for the latest minor
-version. Please stay current until 1.0 establishes a support window.
+| Version | Security fixes |
+|---|---|
+| 1.x | Yes, on the latest 1.x minor release |
+| 0.x | No. Upgrade with [docs/upgrading.md](docs/upgrading.md) |
+
+When 2.0 ships, the last 1.x minor release keeps getting security fixes for six
+months.
 
 ## Reporting a vulnerability
 
