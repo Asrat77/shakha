@@ -138,6 +138,9 @@ Sign out:
 <%= button_to "Sign out", "/auth/shakha/sign_out", method: :delete %>
 ```
 
+For a complete runnable version, see
+[examples/rails-monolith](examples/rails-monolith).
+
 ## Endpoints
 
 All paths are relative to the mount point (`/auth/shakha` above).

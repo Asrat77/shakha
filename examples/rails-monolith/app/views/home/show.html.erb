@@ -1,0 +1,12 @@
+<h1>Shakha monolith example</h1>
+
+<% if signed_in? %>
+  <p>Signed in as <strong><%= current_user.name %></strong> (<%= current_user.email %>).</p>
+  <p><%= link_to "Go to your dashboard", dashboard_path %></p>
+<% else %>
+  <p>A server-rendered Rails app with no JavaScript. Shakha keeps the session in an encrypted cookie.</p>
+  <p>
+    <%= link_to "Sign in with Google", "/auth/shakha/google?return_to=#{CGI.escape(dashboard_path)}" %>
+    or use <%= link_to "Shakha's sign-in page", "/auth/shakha?return_to=#{CGI.escape(dashboard_path)}" %>.
+  </p>
+<% end %>

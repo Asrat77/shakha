@@ -71,3 +71,28 @@ jobs:
         run: test "$(curl -s -o /dev/null -w '%{http_code}' localhost:3000/me)" = 401
       - name: GET /auth/shakha/google redirects to Google
         run: test "$(curl -s -o /dev/null -w '%{http_code}' localhost:3000/auth/shakha/google)" = 302
+
+  example-monolith:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/rails-monolith
+    env:
+      GOOGLE_CLIENT_ID: dummy
+      GOOGLE_CLIENT_SECRET: dummy
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+          working-directory: examples/rails-monolith
+      - run: bin/rails db:prepare
+      - run: bin/rails test
+      - run: bin/rails server -d -p 3000
+      - name: Wait for the server
+        run: timeout 30 bash -c 'until curl -s -o /dev/null localhost:3000/; do sleep 1; done'
+      - name: A browser GET /dashboard redirects to sign in
+        run: test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Accept: text/html' localhost:3000/dashboard)" = 302
+      - name: A fetch-style GET /dashboard is 401
+        run: test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Accept: */*' localhost:3000/dashboard)" = 401
