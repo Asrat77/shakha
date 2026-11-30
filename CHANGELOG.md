@@ -18,7 +18,8 @@ The stability contract: from here on, breaking changes wait for 2.0. See
   redirect to any URL (an open redirect on apps with pre-7.0 framework
   defaults, and a `500` on newer ones, even for `allowed_redirect_origins`).
 - Patch Rails (8.1.4.1), rack, nokogiri, loofah, crass, rails-html-sanitizer,
-  addressable, sqlite3, and puma in the development and example lockfiles.
+  addressable, sqlite3, puma, and websocket-driver in the development and
+  example lockfiles.
 - Brakeman runs in CI next to bundler-audit.
 
 ### Fixed
