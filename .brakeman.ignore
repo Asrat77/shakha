@@ -10,16 +10,6 @@
       "code": "redirect_to(sanitize_return_to(params[:return_to]), :allow_other_host => true)",
       "confidence": "Weak",
       "note": "sanitize_return_to only returns a local path, the app origin, or an origin in config.allowed_redirect_origins; covered by the sign-out tests in auth_flow_test.rb."
-    },
-    {
-      "warning_type": "Remote Code Execution",
-      "warning_code": 130,
-      "fingerprint": "b2ef9ca037e09c20a8a7b7aec14bd62b16fb830e3723adf3b6936529ed347bde",
-      "check_name": "Ruby2Shell",
-      "message": "Ruby 3.4.2 has a critical remote code execution vulnerability (CVE-2026-132825). Upgrade to Ruby 3.4.13 or later",
-      "file": ".ruby-version",
-      "confidence": "High",
-      "note": ".ruby-version is the maintainer's local development Ruby; the gem does not ship it and CI tests on the latest patch of each Ruby. Bump .ruby-version once 3.4.13 is installed locally."
     }
   ],
   "brakeman_version": "8.1.1"
