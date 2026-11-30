@@ -1,0 +1,17 @@
+<h1>Dashboard</h1>
+
+<p>
+  <% if current_user.picture.present? %><%= image_tag current_user.picture, width: 32, height: 32, alt: "" %><% end %>
+  <%= current_user.name %> &middot; <%= current_user.email %>
+</p>
+
+<h2>Your sessions</h2>
+<ul>
+  <% @sessions.each do |session_record| %>
+    <li>
+      <%= session_record.user_agent.presence || "Unknown device" %>,
+      signed in <%= time_ago_in_words(session_record.created_at) %> ago
+      <% if session_record.id == current_session.id %>(this one)<% end %>
+    </li>
+  <% end %>
+</ul>

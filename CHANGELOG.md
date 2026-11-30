@@ -2,10 +2,60 @@
 
 All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres
-to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Until 1.0.0, minor
-versions may include breaking changes; these are called out below.
+to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). From 1.0.0, what
+semver covers is listed in [docs/public-api.md](docs/public-api.md). Before 1.0.0,
+minor versions could include breaking changes; these are called out below.
 
 ## [Unreleased]
+
+## [1.0.0] — 2026-11-28
+
+The stability contract: from here on, breaking changes wait for 2.0. See
+[docs/upgrading.md](docs/upgrading.md) for the step from 0.9.
+
+### Security
+- `DELETE /sign_out` validates `return_to` like the OAuth flow does. It used to
+  redirect to any URL (an open redirect on apps with pre-7.0 framework
+  defaults, and a `500` on newer ones, even for `allowed_redirect_origins`).
+- Patch Rails (8.1.4.1), rack, nokogiri, loofah, crass, rails-html-sanitizer,
+  addressable, sqlite3, puma, and websocket-driver in the development and
+  example lockfiles.
+- Brakeman runs in CI next to bundler-audit.
+
+### Fixed
+- Cookie sessions now authenticate in host-app controllers and the engine's
+  endpoints. `find_session_from_cookie` checked `respond_to?(:cookies)`, which
+  is always false because `cookies` is private, so only Bearer tokens worked.
+- Dependabot can update bundler dependencies again: the gemspec loads the
+  version with `require_relative` instead of a regex it couldn't evaluate.
+
+### Changed
+- **Behavior change:** `authenticate!` redirects only browser page loads
+  (`Accept` includes `text/html`, not XHR, not an API-only app or
+  `ActionController::API` controller). `fetch()` with its default
+  `Accept: */*`, curl, and other API clients now get
+  `401 {"error":"Authentication required"}` instead of a 302.
+- `authenticate!` redirects to the engine's actual mount point instead of
+  always `/auth/shakha`.
+- CI uses `actions/checkout@v7`.
+
+### Added
+- `docs/public-api.md`: what semver covers, and the deprecation policy.
+- `docs/upgrading.md`: upgrade steps from 0.5 onward.
+- `Shakha.deprecator`, registered as `Rails.application.deprecators[:shakha]`.
+- `config.session_sliding_expiration` (default `false`): count
+  `session_lifetime` from a session's last use instead of its creation.
+- `Shakha::TestHelpers` (`require "shakha/test_helpers"`): `shakha_sign_in`,
+  `shakha_auth_headers`, `shakha_stub_provider`, `shakha_complete_sign_in`,
+  and `docs/testing.md`.
+- `examples/rails-monolith`: a server-rendered app with its own tests, booted
+  in CI.
+- YARD docs on `Config`, `ControllerHelpers`, `Providers::Base`, and
+  `TestHelpers`.
+
+### Deprecated
+- `config.redirect_token_delivery = :token` (the token in the redirect URL).
+  It warns now and is removed in 2.0. Use the default `:exchange_code`.
 
 ## [0.9.0] — 2026-10-03
 
@@ -117,7 +167,8 @@ installs of the intermediate 0.6.0 to migrate.
 - Initial prototype: Google OAuth broker with PKCE, database sessions, and a
   sign-in page.
 
-[Unreleased]: https://github.com/Asrat77/shakha/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/Asrat77/shakha/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/Asrat77/shakha/compare/v0.9.0...v1.0.0
 [0.9.0]: https://github.com/Asrat77/shakha/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/Asrat77/shakha/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/Asrat77/shakha/compare/v0.6.0...v0.7.0

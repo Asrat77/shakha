@@ -3,6 +3,7 @@
 require "active_support/concern"
 
 module Shakha
+  # @api private
   module ErrorHandler
     extend ActiveSupport::Concern
 

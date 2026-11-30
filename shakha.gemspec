@@ -1,11 +1,10 @@
 # frozen_string_literal: true
 
-# Read version without loading the full engine
-VERSION = File.read(File.expand_path("lib/shakha/version.rb", __dir__)).match(/VERSION\s*=\s*["']([^"']+)["']/)[1]
+require_relative "lib/shakha/version"
 
 Gem::Specification.new do |spec|
   spec.name = "shakha"
-  spec.version = VERSION
+  spec.version = Shakha::VERSION
   spec.authors = [ "Asrat" ]
   spec.email = [ "asratextras77@gmail.com" ]
 

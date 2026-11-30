@@ -12,6 +12,12 @@ the `rails generate shakha:install` generator. This document is about what comes
 
 ---
 
+## Status (November 2026)
+
+Milestones 1–4 shipped as v0.6.0–v0.9.0 and Milestone 5 as v1.0.0 (specs in
+`plans/01`–`05`). The announcement posts are drafted and wait on the
+maintainer. The July review below is kept for history.
+
 ## Where the project actually stands (July 2026 review)
 
 **Working** (verified in end-to-end testing against a Rails 8.1 API app):
@@ -68,19 +74,19 @@ the `rails generate shakha:install` generator. This document is about what comes
 
 Nothing about an auth library is believable without green CI. Do this first.
 
-- [ ] Rebuild the test harness around a **dummy Rails app** (`test/dummy`) that mounts
+- [x] Rebuild the test harness around a **dummy Rails app** (`test/dummy`) that mounts
       the engine — the standard Rails-engine pattern (or use the `combustion` gem).
       SQLite in-memory, migrations from the generator template so the template itself
       is tested.
-- [ ] Fix `test_helper.rb`: remove `service_secret`, load the dummy app, add `webmock`
+- [x] Fix `test_helper.rb`: remove `service_secret`, load the dummy app, add `webmock`
       to stub Google/GitHub token endpoints.
-- [ ] Port the Phase 5 test plan for real: full authorize → callback → token → Bearer
+- [x] Port the Phase 5 test plan for real: full authorize → callback → token → Bearer
       flow with stubbed providers; PKCE cookie round-trip; state mismatch; expired
       session; `authenticate!` JSON-vs-HTML behavior; generator test via
       `Rails::Generators::TestCase`.
-- [ ] **GitHub Actions CI**: matrix over Ruby (3.1–3.4) × Rails (7.1, 7.2, 8.0, 8.1),
+- [x] **GitHub Actions CI**: matrix over Ruby (3.1–3.4) × Rails (7.1, 7.2, 8.0, 8.1),
       running tests + RuboCop. Badge in README.
-- [ ] Add `rubocop-rails-omakase` (the Rails-default style) — zero-bikeshed linting.
+- [x] Add `rubocop-rails-omakase` (the Rails-default style) — zero-bikeshed linting.
 
 Exit criteria: `bundle exec rake test` passes locally and in CI on every matrix cell.
 
@@ -89,79 +95,79 @@ Exit criteria: `bundle exec rake test` passes locally and in CI on every matrix 
 An auth gem gets one chance at a first impression with security-minded reviewers.
 Fix the known gaps *before* publicizing, and document the threat model honestly.
 
-- [ ] **Wire the nonce through**: `authorize` passes the stored nonce to
+- [x] **Wire the nonce through**: `authorize` passes the stored nonce to
       `provider.authorize_url`; Google provider accepts `nonce:` as a param;
       `identity_from_response(token_response, expected_nonce:)` rejects mismatches.
-- [ ] **Validate ID token claims**: `iss` ∈ Google's issuers, `aud` == our client ID,
+- [x] **Validate ID token claims**: `iss` ∈ Google's issuers, `aud` == our client ID,
       `exp` in the future. Document why full signature verification is skipped for
       the direct token-endpoint response (or add optional JWKS verification and drop
       the `jwt` gem question entirely).
-- [ ] **One-time exchange code flow**: callback redirects with `?code=<one-time>`
+- [x] **One-time exchange code flow**: callback redirects with `?code=<one-time>`
       (60-second TTL, single use, stored on the session row); new
       `POST session/exchange` endpoint swaps it for the session token. Keep
       `?token=` as a deprecated opt-in for one release.
-- [ ] **Remove the forced middleware insertion**; replace with a documented
+- [x] **Remove the forced middleware insertion**; replace with a documented
       initializer option (`config.install_cookie_middleware = true` for API-mode
       apps) or a generator-injected snippet in `config/application.rb` so the host
       app owns its middleware stack.
-- [ ] Update returning users' profile fields on sign-in.
-- [ ] Derive `redirect_uri` from the engine's actual mount point.
-- [ ] Enable and test rate limiting on `authorize`/`callback`; document backend
+- [x] Update returning users' profile fields on sign-in.
+- [x] Derive `redirect_uri` from the engine's actual mount point.
+- [x] Enable and test rate limiting on `authorize`/`callback`; document backend
       requirements (atomic increment needs Redis/Memcached, not `MemoryStore`, in
       multi-process deployments).
-- [ ] Decide the fate of `shakha_clients` (recommendation: remove; re-adding a
+- [x] Decide the fate of `shakha_clients` (recommendation: remove; re-adding a
       tenancy concept later is easier than carrying a dead table to v1.0).
-- [ ] Write `SECURITY.md`: supported versions, private disclosure contact, and an
+- [x] Write `SECURITY.md`: supported versions, private disclosure contact, and an
       explicit threat-model section (what Shakha protects against, what it delegates
       to the host app).
-- [ ] Run Brakeman + `bundle-audit` in CI.
+- [x] Run Brakeman + `bundle-audit` in CI.
 
 ## Milestone 3 — v0.8.0: Open-source hygiene (the adoption-readiness milestone)
 
-- [ ] **Rewrite README** for what the gem is now: the 7-step SPA flow diagram from
+- [x] **Rewrite README** for what the gem is now: the 7-step SPA flow diagram from
       `.omo/plans/00-overview.md` front and center, quickstart via the generator,
       a React example snippet, a monolith example, configuration reference table.
       Delete every mention of pairwise/JWT/service mode.
-- [ ] **Fix the gemspec**: accurate summary/description, real author email, GitHub
+- [x] **Fix the gemspec**: accurate summary/description, real author email, GitHub
       homepage, `source_code_uri`, `changelog_uri`, `bug_tracker_uri`,
       `rubygems_mfa_required = true`.
-- [ ] `CHANGELOG.md` (Keep a Changelog format) — backfill 0.2.0–0.5.0 from git
+- [x] `CHANGELOG.md` (Keep a Changelog format) — backfill 0.2.0–0.5.0 from git
       history, maintain going forward.
-- [ ] `CONTRIBUTING.md` (dev setup, running tests, how to add a provider),
+- [x] `CONTRIBUTING.md` (dev setup, running tests, how to add a provider),
       `CODE_OF_CONDUCT.md` (Contributor Covenant), issue + PR templates,
       `.github/dependabot.yml`.
-- [ ] Clean the repo: remove committed `.gem` files (add to `.gitignore`), remove or
+- [x] Clean the repo: remove committed `.gem` files (add to `.gitignore`), remove or
       relocate `.omo`/`.sisyphus` scratch dirs, commit the pending
       `application_controller.rb` / `Gemfile.lock` changes.
-- [ ] YARD docs on the public API (`ControllerHelpers`, `Config`, `Providers::Base`).
-- [ ] **Publish to rubygems.org** — this is the moment the project becomes real.
+- [x] YARD docs on the public API (`ControllerHelpers`, `Config`, `Providers::Base`).
+- [x] **Publish to rubygems.org** — this is the moment the project becomes real.
       Reserve the name early; `gem push` v0.8.0 as the first public release.
 
 ## Milestone 4 — v0.9.0: Developer experience & ecosystem
 
-- [ ] **Example apps** in `examples/` (or sibling repos): `rails-api-react` (Vite +
+- [x] **Example apps** in `examples/` (or sibling repos): `rails-api-react` (Vite +
       React, full login flow) and `rails-monolith` (Turbo, zero JS). These double as
       living integration tests and the first thing evaluators clone.
-- [ ] **"Write your own provider" guide** — the `Providers::Base` contract is 5
+- [x] **"Write your own provider" guide** — the `Providers::Base` contract is 5
       methods; a documented recipe turns every "please add provider X" issue into a
       contributor opportunity. Good first issues: Apple, Microsoft Entra, GitLab,
       Discord providers.
-- [ ] Generator polish: `--providers=google,github` flag, API-mode detection,
+- [x] Generator polish: `--providers=google,github` flag, API-mode detection,
       idempotent re-runs.
-- [ ] Session management niceties: `Shakha::Session.for(user)` listing, per-session
+- [x] Session management niceties: `Shakha::Session.for(user)` listing, per-session
       revocation endpoint, optional sliding expiration.
-- [ ] Structured instrumentation via `ActiveSupport::Notifications`
+- [x] Structured instrumentation via `ActiveSupport::Notifications`
       (`shakha.sign_in`, `shakha.sign_out`, `shakha.auth_failure`) so host apps can
       hook audit logging without Shakha owning it.
-- [ ] Documentation site (GitHub Pages, or just excellent README + `docs/` guides:
+- [x] Documentation site (GitHub Pages, or just excellent README + `docs/` guides:
       SPA integration, monolith integration, testing your app with Shakha, threat
       model).
 
 ## Milestone 5 — v1.0.0: Stability contract
 
-- [ ] Freeze the public API surface and document it (what's covered by semver).
-- [ ] Upgrade guide from 0.x.
-- [ ] Deprecation policy (one minor version of warnings before removal).
+- [x] Freeze the public API surface and document it (what's covered by semver).
+- [x] Upgrade guide from 0.x.
+- [x] Deprecation policy (one minor version of warnings before removal).
 - [ ] Announce: writeups for r/rails, Ruby Weekly, Rails discourse, Hacker News
       (Show HN). The pitch that differentiates Shakha from OmniAuth/Rodauth/Devise:
       **"SPA-first OAuth for Rails APIs with zero frontend SDK — one redirect, one

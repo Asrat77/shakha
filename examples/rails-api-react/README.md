@@ -69,8 +69,8 @@ Without a token, `GET /me` returns `401 {"error":"Authentication required"}`.
 
 ## Where the Shakha parts are
 
-- `api/config/routes.rb`: mounts the engine and defines `GET /me` (JSON by default, so
-  `authenticate!` answers 401 instead of redirecting).
+- `api/config/routes.rb`: mounts the engine and defines `GET /me`. The app is
+  API-only, so `authenticate!` always answers 401 instead of redirecting.
 - `api/app/controllers/me_controller.rb`: `before_action :authenticate!` and
   `current_user`.
 - `api/config/initializers/shakha.rb`: written by `bin/rails generate shakha:install`.

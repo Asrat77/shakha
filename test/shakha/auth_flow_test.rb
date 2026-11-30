@@ -54,6 +54,27 @@ module Shakha
       assert_equal "google", body["user"]["provider"]
     end
 
+    test "monolith flow: the callback's session cookie authenticates later requests" do
+      auth = start_google_authorize(return_to: "/dashboard")
+      stub_google_token(id_token: google_id_token(nonce: auth[:nonce]))
+      get "/auth/shakha/google/callback", params: { code: "auth_code", state: auth[:state] }
+      assert_response :redirect
+
+      get "/protected", headers: { "Accept" => "text/html" }
+      assert_response :success
+      assert_equal "user@example.com", JSON.parse(response.body)["email"]
+
+      get "/auth/shakha/session"
+      assert_response :success
+
+      delete "/auth/shakha/sign_out", headers: { "Accept" => "application/json" }
+      assert_response :success
+      assert_equal 0, Shakha::Session.count
+
+      get "/protected", headers: { "Accept" => "application/json" }
+      assert_response :unauthorized
+    end
+
     test "a returning user's profile fields are refreshed, no duplicate created" do
       create_user(provider: "google", uid: "google_123", email: "old@example.com")
 
@@ -90,7 +111,9 @@ module Shakha
     end
 
     test "token delivery mode puts the token in the redirect URL" do
-      Shakha.config.redirect_token_delivery = :token
+      assert_deprecated(/redirect_token_delivery = :token/, Shakha.deprecator) do
+        Shakha.config.redirect_token_delivery = :token
+      end
       auth = start_google_authorize(return_to: "http://localhost:3000/done")
       stub_google_token(id_token: google_id_token(nonce: auth[:nonce]))
 
@@ -188,6 +211,22 @@ module Shakha
       assert_response :unauthorized
     end
 
+    test "sign out redirects to a local return_to" do
+      without_forgery_protection { delete "/auth/shakha/sign_out", params: { return_to: "/goodbye" } }
+      assert_redirected_to "/goodbye"
+    end
+
+    test "sign out does not redirect to an untrusted host" do
+      without_forgery_protection { delete "/auth/shakha/sign_out", params: { return_to: "https://evil.example/phish" } }
+      assert_redirected_to "/"
+    end
+
+    test "sign out may redirect to an allowed origin" do
+      Shakha.config.allowed_redirect_origins = [ "http://localhost:5173" ]
+      without_forgery_protection { delete "/auth/shakha/sign_out", params: { return_to: "http://localhost:5173/bye" } }
+      assert_redirected_to "http://localhost:5173/bye"
+    end
+
     test "authenticate! in a host controller: 401 JSON, 302 HTML" do
       get "/protected", headers: { "Accept" => "application/json" }
       assert_response :unauthorized
@@ -195,6 +234,34 @@ module Shakha
       get "/protected"
       assert_response :redirect
       assert_includes response.redirect_url, "/auth/shakha"
+    end
+
+    test "authenticate! redirects a browser navigation to the mount point with return_to" do
+      get "/protected?tab=1", headers: { "Accept" => "text/html,application/xhtml+xml,*/*;q=0.8" }
+      assert_response :redirect
+      assert_equal "http://www.example.com/auth/shakha/?return_to=%2Fprotected%3Ftab%3D1", response.redirect_url
+    end
+
+    test "authenticate! returns 401 to fetch's default Accept" do
+      get "/protected", headers: { "Accept" => "*/*" }
+      assert_response :unauthorized
+      assert_equal "Authentication required", JSON.parse(response.body)["error"]
+    end
+
+    test "authenticate! returns 401 when no Accept header is sent" do
+      get "/protected", headers: { "Accept" => "" }
+      assert_response :unauthorized
+    end
+
+    test "authenticate! returns 401 to XHR even when it accepts HTML" do
+      get "/protected", headers: { "Accept" => "text/html", "X-Requested-With" => "XMLHttpRequest" }
+      assert_response :unauthorized
+    end
+
+    test "authenticate! in an ActionController::API controller always returns 401" do
+      get "/protected_api", headers: { "Accept" => "text/html,application/xhtml+xml,*/*;q=0.8" }
+      assert_response :unauthorized
+      assert_equal "Authentication required", JSON.parse(response.body)["error"]
     end
 
     test "authenticate! passes with a valid bearer token" do
@@ -267,6 +334,14 @@ module Shakha
       callback = ->(*, payload) { events << payload }
       ActiveSupport::Notifications.subscribed(callback, name) { yield }
       events
+    end
+
+    def without_forgery_protection
+      original = ActionController::Base.allow_forgery_protection
+      ActionController::Base.allow_forgery_protection = false
+      yield
+    ensure
+      ActionController::Base.allow_forgery_protection = original
     end
 
     def start_google_authorize(return_to: nil)

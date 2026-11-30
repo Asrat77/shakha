@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 module Shakha
+  # @api private
   module ConfigValidator
     BUILT_IN_CREDENTIALS = {
       google: %i[google_client_id google_client_secret],

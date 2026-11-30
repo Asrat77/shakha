@@ -1,0 +1,16 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "Redirect",
+      "warning_code": 18,
+      "fingerprint": "2c0b95f961fd020a48cb40939791d8a8f710db1bf257cdd35158a56c04d9f2ed",
+      "check_name": "Redirect",
+      "message": "Possible unprotected redirect",
+      "file": "app/controllers/shakha/auth_controller.rb",
+      "code": "redirect_to(sanitize_return_to(params[:return_to]), :allow_other_host => true)",
+      "confidence": "Weak",
+      "note": "sanitize_return_to only returns a local path, the app origin, or an origin in config.allowed_redirect_origins; covered by the sign-out tests in auth_flow_test.rb."
+    }
+  ],
+  "brakeman_version": "8.1.1"
+}

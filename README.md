@@ -129,7 +129,7 @@ end
 current_user      # Shakha::User or nil
 current_session   # Shakha::Session or nil
 signed_in?        # boolean
-authenticate!     # 401 JSON for API requests, redirect to sign-in for HTML
+authenticate!     # redirect browser page loads to sign-in; 401 JSON for fetch/XHR/API calls
 ```
 
 Sign out:
@@ -137,6 +137,9 @@ Sign out:
 ```erb
 <%= button_to "Sign out", "/auth/shakha/sign_out", method: :delete %>
 ```
+
+For a complete runnable version, see
+[examples/rails-monolith](examples/rails-monolith).
 
 ## Endpoints
 
@@ -166,8 +169,9 @@ Set in `config/initializers/shakha.rb` via `Shakha.setup { |config| ... }`.
 | `github_client_id` / `github_client_secret` | — | GitHub OAuth credentials |
 | `providers` | `[:google]` | Enabled providers |
 | `allowed_redirect_origins` | `nil` | Extra origins permitted as `return_to` targets |
-| `redirect_token_delivery` | `:exchange_code` | `:exchange_code` (one-time code) or `:token` (token in the URL) |
+| `redirect_token_delivery` | `:exchange_code` | `:exchange_code` (one-time code). `:token` (token in the URL) is deprecated and removed in 2.0 |
 | `session_lifetime` | `30.days` | How long a session stays valid |
+| `session_sliding_expiration` | `false` | When `true`, `session_lifetime` counts from a session's last use instead of its creation |
 | `rate_limiting_enabled` | `false` | Rate-limit `authorize` (20/min) and `callback` (10/min) |
 
 ## Security
@@ -203,6 +207,13 @@ A provider implements five methods (`provider_name`, `scopes`, `authorize_url`,
 `Shakha::Providers.register(:gitlab, "GitLabProvider")`. See
 [docs/providers.md](docs/providers.md) for the full contract, a worked GitLab
 example, and a testing pattern.
+
+## Stability
+
+From 1.0, Shakha follows semantic versioning.
+[docs/public-api.md](docs/public-api.md) lists what that covers and the
+deprecation policy.
+[docs/upgrading.md](docs/upgrading.md) walks through each upgrade from 0.5.
 
 ## Development
 
