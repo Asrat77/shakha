@@ -94,6 +94,8 @@ jobs:
       - name: Wait for the server
         run: timeout 30 bash -c 'until curl -s -o /dev/null localhost:3000/; do sleep 1; done'
       - name: A browser GET /dashboard redirects to sign in
-        run: test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Accept: text/html' localhost:3000/dashboard)" = 302
+        run: |
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Accept: text/html' localhost:3000/dashboard)" = 302
       - name: A fetch-style GET /dashboard is 401
-        run: test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Accept: */*' localhost:3000/dashboard)" = 401
+        run: |
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Accept: */*' localhost:3000/dashboard)" = 401
